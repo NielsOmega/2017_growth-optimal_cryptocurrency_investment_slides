@@ -1,0 +1,624 @@
+\documentclass{beamer}
+
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage[latin1]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{listings}
+\usepackage{xcolor,mathrsfs,url}
+\usepackage{amsmath,amsthm,amssymb}
+\usepackage{ifthen}
+\usepackage{subcaption}
+%\usepackage{subfigure}
+\usepackage{metricsbeamer} % using the metric beamer style
+\usepackage{epstopdf} %use eps now!
+%\usepackage{tikz}
+%\usetikzlibrary{shapes.geometric, arrows}
+\usepackage{blindtext}
+\usepackage{pdflscape}
+%\captionsetup{justification=centering}
+
+% Avoid dancing decimals
+\usepackage{siunitx}
+% Make plusminus signs work in table/tabular
+\sisetup{separate-uncertainty=true}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newcommand{\highlight}[1]{%
+  \colorbox{red!50}{$\displaystyle#1$}}
+\newcommand{\midbarnew}{}
+\newcommand{\subsec}[1]%
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\definecolor{blue2}{RGB}{0,102,204}
+\definecolor{green}{RGB}{0,204,102}
+\definecolor{red}{RGB}{204,0,0}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\pgfdeclareimage[height=4.7cm]{logobig}{Fig/LogoIRTG}
+\pgfdeclareimage[height=0.7cm]{logosmall}{Fig/surf.png} % logosmall
+
+% use this number to modify the scaling of the headline on titlepage
+\def\titlescale{1.0}
+
+\def\authora{\textbf{Niels Wesselhöfft}}
+\def\affa{} %wesselhn@hu-berlin.de
+\def\authorb{International Research Training Group 1792\\
+Ladislaus von Bortkiewicz Chair of Statistics \\
+Humboldt--Universität zu Berlin \\}
+\def\affb{}
+\def\authorc{http://irtg1792.hu-berlin.de\\
+http://lvb.wiwi.hu-berlin.de}%
+\def\affc{}
+%\def\linka{http://lvb.wiwi.hu-berlin.de}
+%\def\linkb{http://www.case.hu-berlin.de}
+%\def\linkc{http://irtg1792.hu-berlin.de}
+%\def\email{}	% Your email address
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\title[]{Growth-optimal Crypto-investment}%under $\alpha$-stable laws
+
+
+\begin{document}
+\Section{}
+
+\frame[plain]{% create the titleslide, layout controlled in metricsbeamer
+	\titlepage
+}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Motivation}\label{sec:motivation}
+
+\frame{
+\frametitle{Motivation}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.70\textwidth]{Fig/bubble}
+\caption{Bitcoin growth in comparison to past financial bubbles}
+\end{figure}
+
+
+}
+
+\section{Model}
+\frame{
+\frametitle{Wealth equation}
+\begin{itemize}
+  \item Wealth for investment horizon $T\in\mathbb{N}^+$ and $k\in\mathbb{N}^+$ assets, given initial wealth $W_0\in\mathbb{R}^+$
+
+\begin{align}\label{eq:wealth}
+\begin{split}
+W_T(f_t)&=W_0\prod_{t=1}^T \left(1+\sum_{j=1}^k f_{j,t} X_{j,t}\right) \\
+&=W_0\prod_{t=1}^T \left(1+ f_t^\top X_t\right)=W_0\prod_{t=1}^T \left\{f_t^\top \exp(\tilde{X}_t)\right\}
+\end{split}
+\end{align}
+
+\item Discrete / log returns $X_t=[X_1, \ldots, X_{k-1}, X_r]^\top$ / $\tilde{X}_t$
+\item Risk free rate $X_k=X_r\in\mathbb{R}$
+\item Investment fractions $f_t=[f_1,\ldots,f_{k-1},f_r]^\top$
+\end{itemize}
+
+\setcounter{page}{1}
+}
+
+\frame{
+\frametitle{Markowitz}
+
+\begin{itemize}
+  \item One risky asset (Bitcoin) and one risk-free asset, $k=2$
+  \item Markowitz optimization (two-stage investment process)
+
+\begin{equation}
+f^\ast=\argmax_{f\in\mathbb{R}^2} \mathop{\mbox{\sf E}}\left\{ W_T(f)\right\}
+\end{equation}
+gives under $\mathop{\mbox{\sf E}} X_T>X_r$
+\begin{equation}
+f^\ast=[\infty,-\infty],
+\end{equation}
+
+  \item But: For the multi-stage investment process (Thorp, 1971)
+\begin{equation}
+P\left\{W_T(f^*)=0\right\}\rightarrow 1
+\end{equation}\label{eq:ruin}
+
+
+\end{itemize}
+}
+
+\frame{
+\frametitle{Kelly}
+\begin{itemize}
+\item Kelly optimization (multi-stage investment process)
+\begin{equation}
+f^\ast=\argmax_{f\in\mathbb{R}^2} \mathop{\mbox{\sf E}}\left[\log \left\{ W_T(f)\right\}\right].
+\end{equation}
+
+\begin{itemize}
+  \item Myopic log-optimal strategy $\Lambda^\ast=[f^\ast,\ldots,f^\ast]$
+  \item Significantly different strategy $\Lambda$
+  \begin{equation}\label{eq:sigdiff}
+  \operatorname{E}\left\{\log W_T(\Lambda^\ast)\right\} - \operatorname{E}\left\{\log W_T(\Lambda)\right\}\longrightarrow \infty,
+  \end{equation}
+  \item Kelly investor dominates asymptotically (Breiman, 1961)
+  \begin{equation}
+  \textcolor{blue}{\lim\limits_{T \rightarrow \infty}{\frac{W_T(\Lambda^\ast)}{W_T(\Lambda)}} \stackrel{a.s.}{\longrightarrow}\infty}
+  \end{equation}
+\end{itemize}
+
+\end{itemize}
+
+}
+
+\frame{
+\frametitle{Markowitz vs. Kelly}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.60\textwidth]{Fig/optim_vs}
+\caption{\textcolor{red}{Arithmetic} and \textcolor{blue2}{geometric} mean maximization}
+\end{figure}
+
+}
+
+\section{Data}
+\frame{
+\frametitle{Data}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.60\textwidth]{Fig/data}
+\caption{High-frequency data-set of Bitcoin from 07-2016 till 11-2017}
+\end{figure}
+
+}
+
+\frame{
+\frametitle{Heavy Tails}
+
+\begin{figure}[!ht]  %tbp
+  \centering
+  \begin{minipage}[b]{0.48\textwidth}
+    \includegraphics[width=\textwidth]{Fig/kurtosis_frequency}
+    \caption{Sample kurtosis over sampling frequencies}
+  \end{minipage}
+  %\hspace{0.5cm}
+  \begin{minipage}[b]{0.48\textwidth}
+    \includegraphics[width=\textwidth]{Fig/alpha_frequency}
+    \caption{Stability exponent $\alpha$ over sampling frequencies}
+  \end{minipage}
+\end{figure}
+
+}
+
+\frame{
+\frametitle{Top 10 tail events within 5 minutes}
+
+\begin{table}%[!ht]
+\centering
+\begin{small}
+\begin{tabular}{l|S[table-format=3.2] S[table-format=3.2] S[table-format=3.2]}
+\hline\hline
+\multicolumn{1}{c}{}& \multicolumn{1}{c}{Surge} & \multicolumn{1}{c}{Drawdown}\\ \hline
+1&   18.48&  -22.35\\
+2&   13.04&  -15.12\\
+3&   11.45&  -11.00\\
+4&    8.83&  -10.69\\
+5&    7.32&   -8.92\\
+6&    6.72&   -7.80\\
+7&    6.69&   -7.71\\
+8&    5.82&   -7.68\\
+9&    5.70&   -7.41\\
+10&    5.11&   -5.51\\
+\hline\hline
+\end{tabular}\end{small}
+\caption{Top ten surges and drawdowns in the 5-minute frequency (in \%)}
+\label{table:drawdowns}
+
+\end{table}
+
+
+}
+
+\section{Estimation}
+
+
+\frame{
+\frametitle{Kelly under Gaussianity ($\alpha$=2)\label{fr:kelly} \hyperlink{sec:kelly_gauss}{\beamergotobutton{Closed-form solution}}}
+
+\begin{figure}[!ht]  %tbp
+\centering
+\begin{minipage}[t]{0.2\textwidth}
+\vspace{-6cm}
+\begin{small}\begin{tabular}{l S[table-format=3.2] }% syntax for siunitx v2
+\hline\hline
+\multicolumn{1}{c}{Parameters}\\ \hline %& \multicolumn{1}{c}{}
+\hspace{0.4cm}$X_r=0.01$\\
+\hspace{0.5cm}$\alpha=2$\\
+$\mathop{\mbox{\sf E}} \tilde{X}_T=1.18$\\
+$\mathop{\mbox{\sf E}} X_T=15.32$\\
+\hline\hline
+\end{tabular}\end{small}
+%\caption{Parameters}
+\end{minipage}
+%\hspace{0.5cm}
+\begin{minipage}[b]{0.65\textwidth}
+\includegraphics[width=\textwidth]{Fig/optim}
+\caption{Optimal growth portfolio}
+\end{minipage}
+\end{figure}
+
+
+}
+
+
+\frame{
+\frametitle{Kelly under $\alpha-stability$}
+
+\begin{figure}[!ht]  %tbp
+\centering
+\begin{minipage}[t]{0.2\textwidth}
+\vspace{-6cm}
+\begin{small}\begin{tabular}{l S[table-format=3.2] }% syntax for siunitx v2
+\hline\hline
+\multicolumn{1}{c}{Parameters}\\ \hline %& \multicolumn{1}{c}{}
+\hspace{0.4cm}$X_r=0.01$\\
+\hspace{0.5cm}$\alpha=2$\\
+$[2:0.2:1]$\\
+$\mathop{\mbox{\sf E}} X=1.18$\\
+$\mathop{\mbox{\sf E}} \tilde{X}=15.32$\\
+\hline\hline
+\end{tabular}\end{small}
+%\caption{Parameters}
+\end{minipage}
+%\hspace{0.5cm}
+\begin{minipage}[b]{0.65\textwidth}
+\includegraphics[width=\textwidth]{Fig/optim_alpha}
+\caption{Optimal growth portfolio}
+\end{minipage}
+\end{figure}
+
+}
+
+
+\frame{
+\frametitle{Kelly under $\alpha-stability$}
+
+\begin{figure}[!ht]  %tbp
+\centering
+\begin{minipage}[t]{0.2\textwidth}
+\vspace{-6cm}
+\begin{small}\begin{tabular}{l S[table-format=3.2] }% syntax for siunitx v2
+\hline\hline
+\multicolumn{1}{c}{Parameters}\\ \hline %& \multicolumn{1}{c}{}
+\hspace{0.4cm}$X_r=0.01$\\
+\hspace{0.5cm}$\alpha=2$\\
+$[2:0.2:1]$\\
+$\mathop{\mbox{\sf E}} X=0$\\
+$\mathop{\mbox{\sf E}} \tilde{X}=4$\\
+\hline\hline
+\end{tabular}\end{small}
+%\caption{Parameters}
+\end{minipage}
+%\hspace{0.5cm}
+\begin{minipage}[b]{0.65\textwidth}
+\includegraphics[width=\textwidth]{Fig/optim_alpha2}
+\caption{Optimal growth portfolio}
+\end{minipage}
+\end{figure}
+
+}
+
+\frame{
+\frametitle{Volatility induced growth}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.60\textwidth]{Fig/geoarith}
+\caption{Geometric and arithmetic returns for Bitcoin}
+\end{figure}
+
+}
+
+\frame{
+\frametitle{Kelly under $\alpha-stability$}
+
+\begin{figure}[!ht]  %tbp
+\centering
+\begin{minipage}[t]{0.2\textwidth}
+\vspace{-6cm}
+\begin{small}\begin{tabular}{l S[table-format=3.2] }% syntax for siunitx v2
+\hline\hline
+\multicolumn{1}{c}{Parameters}\\ \hline %& \multicolumn{1}{c}{}
+\hspace{0.4cm}$X_r=0.01$\\
+\hspace{0.5cm}$\alpha=2$\\
+$\mathop{\mbox{\sf E}} X=-1.43$\\
+$\mathop{\mbox{\sf E}} \tilde{X}=0.2$\\
+\hline\hline
+\end{tabular}\end{small}
+%\caption{Parameters}
+\end{minipage}
+%\hspace{0.5cm}
+\begin{minipage}[b]{0.65\textwidth}
+\includegraphics[width=\textwidth]{Fig/optim2}
+\caption{Optimal growth portfolio}
+\end{minipage}
+\end{figure}
+
+}
+
+\frame{
+\frametitle{Kelly under $\alpha-stability$}
+
+\begin{figure}[!ht]  %tbp
+\centering
+\begin{minipage}[t]{0.2\textwidth}
+\vspace{-6cm}
+\begin{small}\begin{tabular}{l S[table-format=3.2] }% syntax for siunitx v2
+\hline\hline
+\multicolumn{1}{c}{Parameters}\\ \hline %& \multicolumn{1}{c}{}
+\hspace{0.4cm}$X_r=0.01$\\
+\hspace{0.5cm}$\alpha=2$\\
+$[2:0.2:1]$\\
+$\mathop{\mbox{\sf E}} X=-1.43$\\
+$\mathop{\mbox{\sf E}} \tilde{X}=0.2$\\
+\hline\hline
+\end{tabular}\end{small}
+%\caption{Parameters}
+\end{minipage}
+%\hspace{0.5cm}
+\begin{minipage}[b]{0.65\textwidth}
+\includegraphics[width=\textwidth]{Fig/optim_alpha3}
+\caption{Optimal growth portfolio}
+\end{minipage}
+\end{figure}
+
+}
+
+\frame{
+\frametitle{Volatility induced growth}
+
+\begin{itemize}
+  \item "Even if the growth rates of the individual securities all have mean zero, the value of a fixed-mix portfolio tends to infinity with probability one." (Dempster, Evstigneev and Schenk-Hoppe; 2006)
+  \item Modelling log-returns $\tilde{X}_t\sim\operatorname{N}(\mu,\sigma)$ under Gaussianity ($\alpha=2$)
+  \item Transformation to discrete returns for portfolios
+  
+  \begin{align}
+  X_t&=\exp\left(\tilde{X}_t\right)\sim \log\operatorname{N}(\tilde{\mu},\tilde{\sigma}),\\
+  \tilde{\mu}&=\exp\left(\mu+\frac{\sigma^2}{2}\right)
+  \end{align}
+  
+\end{itemize}
+
+
+}
+
+\frame{
+\frametitle{Stability induced growth}
+
+\begin{itemize}
+  \item If log returns are stable with $1<\alpha<2$, then growth can be driven by stability
+  \item Modelling log-returns $\tilde{X}_t\sim\operatorname{S}(\alpha,\beta,\gamma,\delta)$ under $\alpha$-stability
+  \item Transformation to discrete returns for portfolios
+  \begin{align}
+  X_t&=\exp\left(\tilde{X}_t\right)\sim \log\operatorname{S}(\tilde{\alpha},\tilde{\beta},\tilde{\gamma},\tilde{\delta)},\\
+  \tilde{\mu}&=\exp\left(\mu+\gamma^2+\textcolor{red}{f(\alpha)}\right)
+  \end{align}
+
+\end{itemize}
+
+}
+
+\frame{
+\frametitle{Parameter importance}
+\begin{itemize}
+  \item Gaussianity (Chopra and Ziemba, 2001)
+\begin{itemize}
+  \item $\mu \succ \sigma \succ \rho$
+\end{itemize}
+
+  \item Stability
+  \begin{itemize}
+    \item $\delta \succ \gamma \succ \alpha \succ \rho$
+  \end{itemize}
+\end{itemize}
+
+}
+
+\frame{
+\frametitle{Investment table, $\alpha=2$}
+
+\begin{table}%[!ht]
+\centering
+\begin{small}
+\begin{tabular}{l|S[table-format=3.2] S[table-format=3.2] S[table-format=3.2] S[table-format=3.2] S[table-format=3.2]}
+\hline\hline
+\multicolumn{1}{c}{$\mu \ / \ \tilde{\sigma}$}& 100&140&180&220&260\\ \hline
+5&     2.59&    0.75&    0.20&    0.05&    0.01\\
+10&    5.98&    1.94&    0.58&    0.15&   0.03\\
+20&    13.63&    4.56&    1.54&    0.50&    0.13\\
+50&    37.55&   14.10&    5.25&    1.85&    0.59\\
+100&   71.30&   30.42&   12.53&    4.97&    1.72\\
+\hline\hline
+\end{tabular}\end{small}
+\caption{Optimal investment fractions given location and scale (in \%)}
+\label{table:drawdowns}
+
+\end{table}
+
+}
+
+\frame{
+\frametitle{Investment surface, $\alpha=2$}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.68\textwidth]{Fig/surf.eps}
+\caption{Optimal investment fractions given location and scale (in \%)}
+\end{figure}
+
+}
+
+
+\frame{
+\frametitle{Outlook}
+
+\begin{itemize}
+  \item Investigation of closed form solution for Kelly under $\alpha$-stability
+  \item Mean representation for log-stable distributions
+  \item Relative portfolio importance of the underlying parameters
+\end{itemize}
+
+}
+
+\section{Appendix}
+
+\frame{
+\frametitle{Finite variance (one-dimensional)}\label{sec:kelly_gauss}
+\hyperlink{fr:kelly}{\beamergotobutton{Presentation}}
+
+
+\begin{itemize}
+  \item $X\sim F$ with $\operatorname{E}(X)=\mu$ and $\operatorname{Var}(X)=\sigma^2$
+  \item Return of the risk free asset $r>0$
+  \item Wealth given investment fractions and restriction $\sum_{j=1}^k f_j=1$
+\begin{align}
+W(f)&=W_0 \left\{1+(1-f)r+fX\right\}\\
+&=W_0\left\{1+r+f(X-r)\right\}
+\end{align}
+
+\end{itemize}
+
+}
+
+\frame{
+\frametitle{Finite variance (one-dimensional)}
+
+\begin{itemize}
+  \item Maximize
+\begin{align}
+g(f)&=\operatorname{E}\left\{\log W_T(f)\right\} %=\int \log W_T(f) d\operatorname{F}(x)\\
+&=\operatorname{E}\left\{G(f)\right\} =\operatorname{E}\log\left\{W_T(f)/W_0\right\}
+\end{align}
+
+  \item Wealth after $n$ periods
+\begin{align}
+  W_T(f)=W_0 \prod_{t=1}^T \left\{1+r+f(X_t-r)\right\}
+  %\frac{W_T(f)}{W_0}=\prod_{t=1}^T[1+(1-f)r+f X_t]
+\end{align}
+  \item Taylor expansion of
+\end{itemize}
+\begin{align}
+\operatorname{E}\left[\log\left\{\frac{W_T(f)}{W_0}\right\}\right] =\operatorname{E}\left[\sum_{t=1}^T\log\left\{1+r+f(X_t-r)\right\}\right]
+\end{align}
+}
+
+\frame{
+\frametitle{Finite variance (one-dimensional)}
+
+\begin{itemize}
+  \item Given $\log(1+x)=x-\frac{x^2}{2}+\cdots$
+  \begin{align}
+  \log\left\{1+r+f(X-r)\right\}&=r+f(X-r)-\frac{\left\{r+f(X-r)\right\}^2}{2}+\cdots\\
+  &\approx r+f(X-r)-\frac{X^2f^2}{2}
+  \end{align}
+  \item Taking sum and expectation
+  \begin{align}
+  %\sum_{t=1}^T \log\left\{1+r+f(X_t-r)\right\}&\approx r+f\left(\sum_{t=1}^T X_t-r\right)-\frac{f^2 \sum_{t=1}^T X_t^2}{2}\\
+  \operatorname{E}\left[\sum_{t=1}^T \log\left\{1+r+f(X_t-r)\right\}\right]&\approx r+f(\mu_n-r)-\frac{ \sigma_n^2 f^2}{2}
+  \end{align}
+  \item Myopia: taking $\sum_{t=1}^T X_t$ has no impact on the solution
+\end{itemize}
+
+}
+
+\frame{
+\frametitle{Finite variance (one-dimensional)}
+
+\begin{itemize}
+  \item Result of the Taylor expansion
+\begin{equation}
+g(f)=r+f(\mu-r)-\sigma^2f^2/2+{\mathcal O}(n^{-1/2}).
+\end{equation}
+
+  \item For $n\longrightarrow \infty$, ${\mathcal O}(n^{-1/2}) \longrightarrow 0$
+\begin{equation}
+g_\infty(f)=r+f(\mu-r)-\sigma^2f^2/2.
+\end{equation}
+
+  \item Differentiating $g(f)$ according to $f$
+\begin{equation}
+\frac{\partial g_\infty(f)}{\partial f}=\mu-r-\sigma^2f=0
+\prec \hspace{-0.4em} \succ
+ \textcolor{blue}{f^\ast=\frac{\mu-r}{\sigma^2}=\sigma^{-1} \text{MPR}}
+\end{equation}
+
+\item Betting the optimal fraction $f^\ast$ leads to growth rate
+\begin{equation}
+g_\infty(f^\ast)=\frac{(\mu-r)^2}{2\sigma^2}+r.
+\end{equation}
+
+\item $g_\infty(f)$ is parabolic around $f^\ast$ with range $0\leq f^\ast\leq 2f^\ast$
+
+\end{itemize}
+}
+
+
+\section{References}
+
+\frame{
+\frametitle{For Further Reading}
+\begin{thebibliography}{aaaaaaaaaaaaaaaaa}
+\beamertemplatearticlebibitems
+\bibitem{Kelly:1956}
+J. Kelly
+\newblock{\em A new interpretation of information rate}
+\newblock Bell System Technology Journal, 35, 1956
+\beamertemplatearticlebibitems
+\bibitem{Breiman:1961}
+L. Breiman
+\newblock{\em Optimal gambling system for favorable games}
+\newblock Proceedings of the 4th Berkeley Symposium on Mathematics, Statistics and Probability, 1, 1961
+\beamertemplatearticlebibitems
+\bibitem{Merton:1992}
+R. C. Merton
+\newblock{\em Continuous Time Finance}
+\newblock MA Blackwell Publishers Inc, 1992
+\end{thebibliography}
+}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\frame{
+\frametitle{For Further Reading}
+\begin{thebibliography}{aaaaaaaaaaaaaaaaa}
+\beamertemplatearticlebibitems
+\bibitem{mzb:1992}
+L. C. MacLean, W. T. Ziemba and G. Blazenko
+\newblock{\em Growth versus Security in Dynamic Investment Analysis}
+\newblock Management Science, 38(11), 1992
+\beamertemplatearticlebibitems
+\bibitem{Thorp:2006}
+E. O. Thorp
+\newblock{\em The Kelly criterion in Blackjack, Sports betting and the Stock Market}
+\newblock Handbook of Asset and Liability Management, 2006
+\beamertemplatearticlebibitems
+\bibitem{Nolan:2006}
+J. P. Nolan
+\newblock{\em Multivariate elliptically contoured stable distributions}
+\newblock Stable Distributions, 2006
+\end{thebibliography}
+}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\end{document}
+

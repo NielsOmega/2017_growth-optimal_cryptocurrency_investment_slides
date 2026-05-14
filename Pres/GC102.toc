@@ -1,0 +1,8 @@
+\beamer@endinputifotherversion {3.36pt}
+\select@language {english}
+\beamer@sectionintoc {2}{Motivation}{2}{0}{1}
+\beamer@sectionintoc {3}{Model}{2}{0}{2}
+\beamer@sectionintoc {4}{Data}{5}{0}{3}
+\beamer@sectionintoc {5}{Estimation}{4}{0}{4}
+\beamer@sectionintoc {6}{Appendix}{13}{0}{5}
+\beamer@sectionintoc {7}{References}{5}{0}{6}

@@ -1,0 +1,273 @@
+\documentclass{beamer}
+
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage[latin1]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{listings}
+\usepackage{xcolor,mathrsfs,url}
+\usepackage{amsmath,amsthm,amssymb}
+\usepackage{ifthen}
+\usepackage{subcaption}
+%\usepackage{subfigure}
+\usepackage{metricsbeamer} % using the metric beamer style
+\usepackage{epstopdf} %use eps now!
+%\usepackage{tikz}
+%\usetikzlibrary{shapes.geometric, arrows}
+\usepackage{blindtext}
+\usepackage{pdflscape}
+%\captionsetup{justification=centering}
+
+% Avoid dancing decimals
+\usepackage{siunitx}
+% Make plusminus signs work in table/tabular
+\sisetup{separate-uncertainty=true}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newcommand{\highlight}[1]{%
+  \colorbox{red!50}{$\displaystyle#1$}}
+\newcommand{\midbarnew}{}
+\newcommand{\subsec}[1]%
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\definecolor{blue2}{RGB}{0,102,204}
+\definecolor{green}{RGB}{0,204,102}
+\definecolor{red}{RGB}{204,0,0}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\pgfdeclareimage[height=4.7cm]{logobig}{Fig/LogoIRTG}
+\pgfdeclareimage[height=0.7cm]{logosmall}{Fig/logosmall}
+
+% use this number to modify the scaling of the headline on titlepage
+\def\titlescale{1.0}
+
+\def\authora{\textbf{Niels Wesselhöfft}}
+\def\affa{} %wesselhn@hu-berlin.de
+\def\authorb{International Research Training Group 1792\\
+Ladislaus von Bortkiewicz Chair of Statistics \\
+Humboldt--Universität zu Berlin \\}
+\def\affb{}
+\def\authorc{http://irtg1792.hu-berlin.de\\
+http://lvb.wiwi.hu-berlin.de}%
+\def\affc{}
+%\def\linka{http://lvb.wiwi.hu-berlin.de}
+%\def\linkb{http://www.case.hu-berlin.de}
+%\def\linkc{http://irtg1792.hu-berlin.de}
+%\def\email{}	% Your email address
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\title[]{Growth-optimal Crypto-investment}%under $\alpha$-stable laws
+
+
+\begin{document}
+\Section{}
+
+\frame[plain]{% create the titleslide, layout controlled in metricsbeamer
+	\titlepage
+}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Motivation}\label{sec:motivation}
+
+\frame{
+\frametitle{Motivation}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.70\textwidth]{Fig/bubble}
+\caption{Bitcoin growth in comparison to past financial bubbles}
+\end{figure}
+
+
+}
+
+\section{Model}
+\frame{
+\frametitle{Wealth equation}
+\begin{itemize}
+  \item Wealth for investment horizon $T\in\mathbb{N}^+$ and $k\in\mathbb{N}^+$ assets, given initial wealth $W_0\in\mathbb{R}^+$
+
+\begin{align}\label{eq:wealth}
+\begin{split}
+W_T(f_t)&=W_0\prod_{t=1}^T \left(1+\sum_{j=1}^k f_{j,t} X_{j,t}\right) \\
+&=W_0\prod_{t=1}^T \left(1+ f_t^\top X_t\right).
+\end{split}
+\end{align}
+
+\item Discrete returns $X_t=[X_1, \ldots, X_{k-1}, X_r]^\top$
+\item Risk free rate $X_k=X_r\in\mathbb{R}$
+\item Investment fractions $f_t=[f_1,\ldots,f_{k-1},f_r]^\top$
+\end{itemize}
+
+\setcounter{page}{1}
+}
+
+\frame{
+\frametitle{Markowitz}
+
+\begin{itemize}
+  \item One risky asset (Bitcoin) and one risk-free asset, $k=2$
+  \item Markowitz optimization (two-stage investment process)
+
+\begin{equation}
+f^\ast=\argmax_{f\in\mathbb{R}^2} \mathop{\mbox{\sf E}}\left\{ W_T(f)\right\}
+\end{equation}
+gives under $\mathop{\mbox{\sf E}} X_T>X_r$
+\begin{equation}
+f^\ast=[\infty,-\infty],
+\end{equation}
+
+
+  \item But: For the multi-stage investment process (Thorp, 1971)
+
+\begin{equation}
+P\left\{W_T(f^*)=0\right\}\rightarrow 1
+\end{equation}\label{eq:ruin}
+
+
+\end{itemize}
+
+}
+
+\frame{
+\frametitle{Kelly}
+\begin{itemize}
+\item Kelly optimization (multi-stage investment process)
+\begin{equation}
+f^\ast=\argmax_{f\in\mathbb{R}^2} \mathop{\mbox{\sf E}}\left[\log \left\{ W_T(f)\right\}\right].
+\end{equation}
+
+\begin{itemize}
+  \item Myopic log-optimal strategy $\Lambda^\ast=[f^\ast,\ldots,f^\ast]$
+  \item Significantly different strategy $\Lambda$
+  \begin{equation}\label{eq:sigdiff}
+  \operatorname{E}\left\{\log W_n(\Lambda^\ast)\right\} - \operatorname{E}\left\{\log W_n(\Lambda)\right\}\longrightarrow \infty,
+  \end{equation}
+  \item Kelly investor dominates asymptotically (Breiman, 1961)
+  \begin{equation}
+  \textcolor{blue}{\lim\limits_{n \rightarrow \infty}{\frac{W_T(\Lambda^\ast)}{W_T(\Lambda)}} \stackrel{a.s.}{\longrightarrow}\infty}
+  \end{equation}
+\end{itemize}
+
+\end{itemize}
+
+}
+
+\frame{
+\frametitle{Markowitz vs. Kelly}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.60\textwidth]{Fig/optim_vs}
+\caption{\textcolor{blue2}{Geometric} and \textcolor{red}{arithmetic} mean maximization}
+\end{figure}
+
+}
+
+\frame{
+\frametitle{Data}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.60\textwidth]{Fig/data}
+\caption{High-frequency data-set of Bitcoin from 07-2016 till 11-2017}
+\end{figure}
+
+}
+
+\frame{
+\frametitle{Properties: Heavy Tails}
+
+\begin{figure}[!ht]  %tbp
+  \centering
+  \begin{minipage}[b]{0.48\textwidth}
+    \includegraphics[width=\textwidth]{Fig/kurtosis_frequency}
+    \caption{Sample kurtosis over sampling frequencies}
+  \end{minipage}
+  %\hspace{0.5cm}
+  \begin{minipage}[b]{0.48\textwidth}
+    \includegraphics[width=\textwidth]{Fig/alpha_frequency}
+    \caption{Stability exponent $\alpha$ over sampling frequencies}
+  \end{minipage}
+\end{figure}
+
+}
+
+
+
+\frame{
+\frametitle{Diversification}
+\begin{itemize}
+  \item $\mu \succ \sigma \succ \rho$
+\end{itemize}
+}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{References}
+
+%\frame{
+%\frametitle{For Further Reading}
+%\begin{thebibliography}{aaaaaaaaaaaaaaaaa}
+%\beamertemplatearticlebibitems
+%\bibitem{Kelly:1956}
+%J. Kelly
+%\newblock{\em A new interpretation of information rate}
+%\newblock Bell System Technology Journal, 35, 1956
+%\beamertemplatearticlebibitems
+%\bibitem{Breiman:1961}
+%L. Breiman
+%\newblock{\em Optimal gambling system for favorable games}
+%\newblock Proceedings of the 4th Berkeley Symposium on Mathematics, Statistics and Probability, 1, 1961
+%\beamertemplatearticlebibitems
+%\bibitem{Merton:1992}
+%R. C. Merton
+%\newblock{\em Continuous Time Finance}
+%\newblock MA Blackwell Publishers Inc, 1992
+%\end{thebibliography}
+%}
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%\frame{
+%\frametitle{For Further Reading}
+%\begin{thebibliography}{aaaaaaaaaaaaaaaaa}
+%\beamertemplatearticlebibitems
+%\bibitem{mzb:1992}
+%L. C. MacLean, W. T. Ziemba and G. Blazenko
+%\newblock{\em Growth versus Security in Dynamic Investment Analysis}
+%\newblock Management Science, 38(11), 1992
+%\beamertemplatearticlebibitems
+%\bibitem{Thorp:2006}
+%E. O. Thorp
+%\newblock{\em The Kelly criterion in Blackjack, Sports betting and the Stock Market}
+%\newblock Handbook of Asset and Liability Management, 2006
+%\beamertemplatearticlebibitems
+%\bibitem{Nolan:2006}
+%J. P. Nolan
+%\newblock{\em Multivariate elliptically contoured stable distributions}
+%\newblock Stable Distributions, 2006
+%\end{thebibliography}
+%}
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\end{document}
+
